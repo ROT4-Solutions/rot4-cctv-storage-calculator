@@ -1,0 +1,7 @@
+import {calculate} from './model.mjs';import {$,num,fmt,rows,exportJSON} from './common.mjs';
+let result;
+function update(){try{const c=calculate(Object.fromEntries(['cameras','bitrate','hours','days','activity','overhead','reserve','drive'].map(k=>[k,num(k)])));result=c;$('results').hidden=false;$('error').hidden=true;$('export').disabled=false;
+$('storage').textContent=fmt(c.capacityTB)+' TB';$('bandwidth').textContent=fmt(c.peakMbps)+' Mb/s';$('drives').textContent=fmt(c.driveCount,0);$('allocation').value=100-c.reserve;$('allocation-label').textContent=fmt(100-c.reserve)+'% allocated · '+fmt(c.reserve)+'% free reserve';
+rows('details',{'Daily recording':fmt(c.dailyTB*1000)+' GB','Base retention':fmt(c.baseTB)+' TB','Including recording overhead':fmt(c.recordedTB)+' TB','Free capacity reserve':fmt(c.reserveTB)+' TB','Required binary capacity':fmt(c.capacityTiB)+' TiB','Installed usable drive capacity':fmt(c.driveCount*c.drive)+' TB','Mean recording duty cycle':fmt(c.activity)+'%'});
+}catch(e){result=null;$('results').hidden=true;$('export').disabled=true;$('error').hidden=false;$('error').textContent=e.message;}}
+$('form').addEventListener('input',update);$('form').addEventListener('submit',e=>e.preventDefault());$('reset').addEventListener('click',()=>{$('form').reset();update();});$('export').addEventListener('click',()=>{if(result)exportJSON({...result,model:'Decimal TB; excludes RAID redundancy and hot spares.'},'ROT4-cctv-plan.json');});update();
